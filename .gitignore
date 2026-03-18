@@ -1,0 +1,96 @@
+# ──────────────────────────────────────────────────────────────
+# .gitignore — Surveillance AI
+# ──────────────────────────────────────────────────────────────
+
+# ─── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+*.so
+
+# ─── Environnements virtuels ──────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ─── Variables d'environnement (données sensibles) ────────────
+.env
+!.env.example
+
+# ─── Base de données locale ───────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ─── Poids des modèles entraînés (fichiers lourds) ────────────
+# Héberger sur HuggingFace ou Google Drive à la place
+backend/models/weights/*.pt
+backend/models/weights/*.pth
+backend/models/weights/*.onnx
+# Garder le dossier dans Git
+!backend/models/weights/.gitkeep
+
+# ─── Stockage des alertes (données personnelles — RGPD) ───────
+# Ne jamais versionner des images ou vidéos de personnes réelles
+backend/storage/alerts/images/*
+backend/storage/alerts/videos/*
+# Garder la structure des dossiers
+!backend/storage/alerts/images/.gitkeep
+!backend/storage/alerts/videos/.gitkeep
+
+# ─── Données d'entraînement (fichiers lourds) ─────────────────
+data/raw/
+data/features/
+*.npy
+*.npz
+*.h5
+*.hdf5
+
+# ─── Logs ─────────────────────────────────────────────────────
+*.log
+logs/
+
+# ─── Résultats de benchmark ───────────────────────────────────
+benchmark_results.txt
+*.benchmark
+
+# ─── Captures manuelles (scripts/run_on_video.py) ─────────────
+capture_*.png
+output_annotated.mp4
+
+# ─── Node.js ──────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ─── Build frontend ───────────────────────────────────────────
+frontend/dist/
+frontend/build/
+frontend/.vite/
+
+# ─── IDE ──────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ─── Coverage et tests ────────────────────────────────────────
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+
+# ─── Distribution Python ──────────────────────────────────────
+dist/
+build/
+*.egg-info/
+backend/storage/test_uploads/
+
+backend/storage/test_uploads/

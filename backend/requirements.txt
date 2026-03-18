@@ -1,0 +1,37 @@
+# ─── Web Framework ────────────────────────────────────────────
+fastapi==0.110.0
+uvicorn[standard]==0.27.1
+python-multipart==0.0.9
+websockets==12.0
+
+# ─── Base de données ───────────────────────────────────────────
+sqlalchemy==2.0.28
+aiosqlite==0.20.0          # SQLite async pour le dev local
+alembic==1.13.1            # migrations
+
+# ─── Validation / Sérialization ────────────────────────────────
+pydantic==2.6.3
+pydantic-settings==2.2.1
+
+# ─── Vision par ordinateur ─────────────────────────────────────
+opencv-python==4.9.0.80
+numpy==1.26.4
+
+# ─── Deep Learning ─────────────────────────────────────────────
+torch==2.2.1
+torchvision==0.17.1
+
+# ─── Détection objets ──────────────────────────────────────────
+ultralytics==8.1.29        # YOLOv8
+
+# ─── Pose estimation ───────────────────────────────────────────
+mediapipe==0.10.11
+
+# ─── Tracking ──────────────────────────────────────────────────
+deep-sort-realtime==1.3.2  # DeepSORT
+
+# ─── Utilitaires ───────────────────────────────────────────────
+python-dotenv==1.0.1
+loguru==0.7.2              # logs structurés
+pyyaml==6.0.1              # lecture thresholds.yaml
+scipy==1.12.0              # corrélation de Pearson (UC10)

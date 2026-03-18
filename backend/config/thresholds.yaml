@@ -1,0 +1,145 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# thresholds.yaml — Seuils de détection par cas d'utilisation
+#
+# Toutes les valeurs sont basées sur la littérature scientifique :
+#   - Chen et al., Symmetry 2020 (chute)
+#   - US Patent 20130243252 IBM (errance)
+#   - Preprints.org 2025 YOLOv11 (bagage abandonné)
+#   - MDPI Sensors 2023 (loitering spatial-temporal)
+#   - Standards OMS (anthropométrie enfant/adulte)
+#
+# Ces seuils sont configurables sans modifier le code.
+# ──────────────────────────────────────────────────────────────────────────────
+
+# ─── UC2 — Détection de chute ─────────────────────────────────
+fall:
+  # Ratio largeur/hauteur du bounding box > 1.0 = personne horizontale
+  bbox_ratio_threshold: 1.0
+  # Angle axe corps / sol en degrés — en dessous = chute confirmée
+  body_angle_threshold: 45.0
+  # Nombre de frames d'immobilité avant alerte (25 frames @ 10fps = 2.5s)
+  immobility_frames: 25
+  # Vitesse minimale de chute en pixels/frame pour distinguer chute vs assis
+  fall_speed_threshold: 8.0
+
+# ─── UC3 — Errance anormale ───────────────────────────────────
+loitering:
+  # Durée de présence dans la zone avant alerte (secondes)
+  time_threshold_seconds: 180        # 3 minutes (ajustable par lieu)
+  # Seuil du score de marche aléatoire D < sqrt(2*N)
+  # Si displacement < sqrt(2 * nb_steps) → errance confirmée
+  random_walk_factor: 2.0
+  # Variation d'angle minimale de trajectoire pour confirmer l'errance
+  angle_variation_threshold: 30.0    # degrés
+
+# ─── UC4 — Attroupement suspect ───────────────────────────────
+crowd:
+  # Nombre minimum de personnes pour déclencher l'analyse
+  min_persons: 4
+  # Distance maximale entre personnes pour être dans le même groupe (pixels normalisés)
+  proximity_threshold: 0.15
+  # Vitesse moyenne minimale du groupe pour qualifier d'agitation
+  agitation_speed: 5.0               # pixels/frame
+
+# ─── UC5 — Bagage abandonné ───────────────────────────────────
+abandoned_object:
+  # Nombre de frames avant de considérer un objet comme statique
+  static_frames_threshold: 150       # ~15s à 10fps
+  # Rayon d'association propriétaire/objet (coordonnées normalisées 0-1)
+  owner_radius: 0.25
+  # Surface minimale du bounding box pour ignorer les petits objets (pixels²)
+  min_area: 2000
+
+# ─── UC6 — Enfant laissé seul ─────────────────────────────────
+child_alone:
+  # Durée avant alerte si enfant seul (secondes)
+  alone_time_seconds: 300            # etait 300 equivalent a  5 minutes (configurable : 300, 600, 1800) maintenant 30 secondes
+  # Ratio hauteur bbox / hauteur frame — en dessous = enfant probable
+  height_ratio_threshold: 0.35
+  # Ratio tête/corps — au dessus = enfant (adulte ~0.14, enfant ~0.20)
+  head_body_ratio: 0.20
+  # Largeur épaules normalisée — en dessous = enfant probable
+  shoulder_width_threshold: 0.18
+  # Score minimum (sur 3 critères) pour classifier comme enfant
+  min_score: 2
+
+# ─── UC7 — Bagarre / comportement violent ─────────────────────
+fight:
+  # Distance inter-personnes (coordonnées normalisées) pour considérer interaction
+  distance_threshold: 0.12           # ~1 mètre en scène réelle
+  # Vélocité minimale des poignets (pixels/frame) = gestes brusques
+  wrist_velocity_threshold: 15.0
+  # Durée minimale d'interaction continue (secondes)
+  interaction_duration: 2.0
+  # Nombre minimum de personnes impliquées
+  min_persons: 2
+
+# ─── UC8 — Intrusion zone interdite ──────────────────────────
+intrusion:
+  # Durée de présence dans la zone avant alerte (secondes)
+  presence_threshold_seconds: 1.0
+  # Confiance minimale de détection YOLOv8 pour considérer la personne
+  min_confidence: 0.6
+
+# ─── UC9 — Mouvement de panique ───────────────────────────────
+panic:
+  # Vitesse moyenne minimale des personnes (pixels/frame)
+  speed_threshold: 12.0
+  # Pourcentage minimum de personnes dans la même direction
+  direction_consensus: 0.70          # 70%
+  # Nombre minimum de personnes courant simultanément
+  min_running_persons: 3
+  # Fenêtre temporelle d'analyse (frames)
+  analysis_window: 30
+
+# ─── UC10 — Filature ──────────────────────────────────────────
+following:
+  # Distance constante entre suiveur et suivi (normalisée)
+  min_distance: 0.08
+  max_distance: 0.30
+  # Corrélation de Pearson minimale entre les deux trajectoires
+  correlation_threshold: 0.80
+  # Durée minimale de suivi (secondes)
+  min_duration_seconds: 30
+  # Fenêtre temporelle pour le calcul de corrélation (frames)
+  trajectory_window: 60
+
+# ─── Détection générale YOLOv8 ────────────────────────────────
+yolo:
+  # Confiance minimale pour valider une détection
+  confidence_threshold: 0.5
+  # Seuil IoU pour la suppression des doublons (NMS)
+  iou_threshold: 0.45
+  # Modèle YOLOv8 utilisé (n=nano, s=small, m=medium)
+  model: "yolov8n.pt"
+  # Classes détectées : 0=personne, 24=sac à dos, 26=valise, 28=valise à roulettes
+  target_classes: [0, 24, 26, 28]
+
+# ─── LSTM comportemental ──────────────────────────────────────
+lstm:
+  # Nombre de frames par séquence d'entrée
+  sequence_length: 30
+  # Nombre de features par frame (33 keypoints * 3 + vitesse + bbox)
+  input_size: 105
+  # Taille de la couche cachée
+  hidden_size: 128
+  # Nombre de couches LSTM empilées
+  num_layers: 2
+  # Dropout entre les couches
+  dropout: 0.3
+  # Nombre de classes de sortie
+  num_classes: 5            # Normal, Errance, Violence, Chute, Panique
+  # Seuil de confiance pour déclencher une alerte
+  confidence_threshold: 0.85  # etait 0.70
+  # Chemin vers les poids entraînés
+  weights_path: "models/weights/lstm_behavior.pth"
+
+# ─── Performance système ──────────────────────────────────────
+performance:
+  # FPS cible par caméra
+  target_fps: 10
+  # Résolution de traitement (réduite pour la performance)
+  process_width: 640
+  process_height: 480
+  # Nombre maximum de caméras simultanées
+  max_cameras: 4
